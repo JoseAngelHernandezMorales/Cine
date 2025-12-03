@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Sistemas de Coordenadas</title>
+    
+    <!-- Enlace al archivo CSS externo -->
+    <link rel="stylesheet" href="styles-css.css">
+</head>
+<body>
+    <!-- Contenedor principal de la aplicación -->
+    <div class="container">
+        
+        <!-- Título principal -->
+        <h1>🌐 Conversor de Sistemas de Coordenadas</h1>
+
+        <!-- Sección de información con fórmulas -->
+        <div class="info-section">
+            <div class="info-title">📐 Sistemas de Coordenadas Disponibles</div>
+            
+            <!-- Grid con las fórmulas de cada sistema -->
+            <div class="formula-grid">
+                
+                <!-- Coordenadas Cartesianas -->
+                <div class="formula-box">
+                    <div class="formula-title">1. Coordenadas Cartesianas (x, y, z)</div>
+                    <div class="formula">Sistema rectangular tridimensional</div>
+                </div>
+                
+                <!-- Coordenadas Polares -->
+                <div class="formula-box">
+                    <div class="formula-title">2. Coordenadas Polares (r, θ)</div>
+                    <div class="formula">r = √(x² + y²), θ = arctan(y/x)</div>
+                </div>
+                
+                <!-- Coordenadas Cilíndricas -->
+                <div class="formula-box">
+                    <div class="formula-title">3. Coordenadas Cilíndricas (ρ, φ, z)</div>
+                    <div class="formula">ρ = √(x² + y²), φ = arctan(y/x)</div>
+                </div>
+                
+                <!-- Coordenadas Esféricas -->
+                <div class="formula-box">
+                    <div class="formula-title">4. Coordenadas Esféricas (r, θ, φ)</div>
+                    <div class="formula">r = √(x²+y²+z²), θ = arccos(z/r)</div>
+                </div>
+            </div>
+            
+            <!-- Nota informativa -->
+            <div class="note">
+                <strong>Nota:</strong> Los ángulos se muestran en grados (°) y radianes (rad). 
+                Usa el mouse para rotar la visualización 3D.
+            </div>
+        </div>
+
+        <!-- Layout principal: Visualización + Inputs -->
+        <div class="main-layout">
+            
+            <!-- ========== SECCIÓN DE VISUALIZACIÓN 3D ========== -->
+            <div class="visualization-section">
+                <div class="viz-title">📊 Visualización 3D Interactiva</div>
+                
+                <!-- Canvas para dibujar gráficos 3D -->
+                <canvas id="canvas3d"></canvas>
+                
+                <!-- Controles de visualización -->
+                <div class="controls">
+                    <button class="control-btn" onclick="resetView()">🔄 Restablecer Vista</button>
+                    <button class="control-btn" onclick="toggleGrid()">📐 Mostrar/Ocultar Cuadrícula</button>
+                    <button class="control-btn" onclick="toggleAxes()">📏 Ejes On/Off</button>
+                </div>
+                
+                <!-- Leyenda de colores -->
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff4444;"></div>
+                        <span>Eje X (Rojo)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #44ff44;"></div>
+                        <span>Eje Y (Verde)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4444ff;"></div>
+                        <span>Eje Z (Azul)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff00ff;"></div>
+                        <span>Punto en el espacio</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00cccc;"></div>
+                        <span>Proyección cilíndrica (ρ)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffaa00;"></div>
+                        <span>Radio esférico (r)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== SECCIÓN DE INPUTS ========== -->
+            <div class="inputs-section">
+                
+                <!-- TARJETA: COORDENADAS CARTESIANAS -->
+                <div class="card">
+                    <div class="card-title">📍 Cartesianas (x, y, z)</div>
+                    
+                    <!-- Input para X -->
+                    <div class="input-group">
+                        <label>x:</label>
+                        <input type="number" id="cart-x" step="0.1" placeholder="Ej: 3" value="3">
+                    </div>
+                    
+                    <!-- Input para Y -->
+                    <div class="input-group">
+                        <label>y:</label>
+                        <input type="number" id="cart-y" step="0.1" placeholder="Ej: 4" value="4">
+                    </div>
+                    
+                    <!-- Input para Z -->
+                    <div class="input-group">
+                        <label>z:</label>
+                        <input type="number" id="cart-z" step="0.1" placeholder="Ej: 5" value="5">
+                    </div>
+                    
+                    <!-- Botón de conversión -->
+                    <button class="convert-btn" onclick="convertFromCartesian()">
+                        Convertir y Visualizar
+                    </button>
+                    
+                    <!-- Área de resultados -->
+                    <div class="results" id="cart-results"></div>
+                </div>
+
+                <!-- TARJETA: COORDENADAS POLARES -->
+                <div class="card">
+                    <div class="card-title">🎯 Polares (r, θ)</div>
+                    
+                    <!-- Input para radio r -->
+                    <div class="input-group">
+                        <label>r (radio):</label>
+                        <input type="number" id="polar-r" step="0.1" placeholder="Ej: 5" min="0">
+                    </div>
+                    
+                    <!-- Input para ángulo theta -->
+                    <div class="input-group">
+                        <label>θ (ángulo en grados):</label>
+                        <input type="number" id="polar-theta" step="1" placeholder="Ej: 45">
+                    </div>
+                    
+                    <button class="convert-btn" onclick="convertFromPolar()">
+                        Convertir
+                    </button>
+                    
+                    <div class="results" id="polar-results"></div>
+                </div>
+
+                <!-- TARJETA: COORDENADAS CILÍNDRICAS -->
+                <div class="card">
+                    <div class="card-title">🔵 Cilíndricas (ρ, φ, z)</div>
+                    
+                    <!-- Input para rho -->
+                    <div class="input-group">
+                        <label>ρ (radio):</label>
+                        <input type="number" id="cyl-rho" step="0.1" placeholder="Ej: 5" min="0">
+                    </div>
+                    
+                    <!-- Input para phi -->
+                    <div class="input-group">
+                        <label>φ (ángulo en grados):</label>
+                        <input type="number" id="cyl-phi" step="1" placeholder="Ej: 53.13">
+                    </div>
+                    
+                    <!-- Input para z -->
+                    <div class="input-group">
+                        <label>z (altura):</label>
+                        <input type="number" id="cyl-z" step="0.1" placeholder="Ej: 5">
+                    </div>
+                    
+                    <button class="convert-btn" onclick="convertFromCylindrical()">
+                        Convertir y Visualizar
+                    </button>
+                    
+                    <div class="results" id="cyl-results"></div>
+                </div>
+
+                <!-- TARJETA: COORDENADAS ESFÉRICAS -->
+                <div class="card">
+                    <div class="card-title">🌍 Esféricas (r, θ, φ)</div>
+                    
+                    <!-- Input para radio r -->
+                    <div class="input-group">
+                        <label>r (radio):</label>
+                        <input type="number" id="sph-r" step="0.1" placeholder="Ej: 7.07" min="0">
+                    </div>
+                    
+                    <!-- Input para theta (ángulo polar) -->
+                    <div class="input-group">
+                        <label>θ (ángulo polar en grados):</label>
+                        <input type="number" id="sph-theta" step="1" placeholder="Ej: 45" min="0" max="180">
+                    </div>
+                    
+                    <!-- Input para phi (ángulo azimutal) -->
+                    <div class="input-group">
+                        <label>φ (ángulo azimutal en grados):</label>
+                        <input type="number" id="sph-phi" step="1" placeholder="Ej: 53.13">
+                    </div>
+                    
+                    <button class="convert-btn" onclick="convertFromSpherical()">
+                        Convertir y Visualizar
+                    </button>
+                    
+                    <div class="results" id="sph-results"></div>
+                </div>
+                
+            </div> <!-- Fin inputs-section -->
+        </div> <!-- Fin main-layout -->
+
+        <!-- Botón para limpiar todo -->
+        <button class="clear-all" onclick="clearAll()">🗑️ Limpiar Todo</button>
+        
+    </div> <!-- Fin container -->
+
+    <!-- Enlace al archivo JavaScript externo -->
+    <script src="script-js.js"></script>
+</body>
+</html>
